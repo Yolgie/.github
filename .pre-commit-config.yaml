@@ -14,3 +14,15 @@ repos:
         additional_dependencies: [rumdl==0.4.2]
         entry: rumdl fmt --deny-config-warnings
         types: [markdown]
+      - id: python-lint
+        name: Lint Python
+        language: python
+        additional_dependencies: [ruff==0.17.8]
+        entry: ruff check
+        types: [python]
+      - id: python-format
+        name: Format Python
+        language: python
+        additional_dependencies: [ruff==0.17.8]
+        entry: ruff format
+        types: [python]
