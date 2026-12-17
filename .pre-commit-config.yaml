@@ -1,0 +1,16 @@
+repos:
+  - repo: local
+    hooks:
+      - id: markdown-lint
+        name: Lint Markdown
+        language: python
+        additional_dependencies: [rumdl==0.4.2]
+        entry: rumdl check --deny-config-warnings --fail-on error
+        verbose: true
+        types: [markdown]
+      - id: markdown-format
+        name: Format Markdown
+        language: python
+        additional_dependencies: [rumdl==0.4.2]
+        entry: rumdl fmt --deny-config-warnings
+        types: [markdown]

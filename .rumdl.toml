@@ -1,0 +1,17 @@
+[global]
+extend-enable = ["MD060"]
+
+[MD013]
+reflow = true
+
+[MD052]
+severity = "error"
+
+[MD055]
+style = "leading_and_trailing"
+
+[MD056]
+severity = "error"
+
+[MD060]
+style = "aligned"
