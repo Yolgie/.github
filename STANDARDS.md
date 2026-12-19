@@ -16,8 +16,8 @@ For public and private repositories owned by Yolgie, including this repository,
 apply the first matching rule before making any change:
 
 1. Always exclude archived repositories.
-2. Exclude any repository with the GitHub topic `policy-exempt`, even if it also
-   has `policy-opt-in`.
+2. Exclude repositories tagged `policy-opt-out`, even if they also have
+   `policy-opt-in`.
 3. Manage a fork only if it has the GitHub topic `policy-opt-in`. For example,
    add `policy-opt-in` to
    [Yolgie/SLI-Writer](https://github.com/Yolgie/SLI-Writer) to manage that fork
@@ -25,7 +25,7 @@ apply the first matching rule before making any change:
 4. Manage all other repositories by default.
 
 Removing `policy-opt-in` from a fork stops automatic management. Removing
-`policy-exempt` resumes management only if the repository otherwise qualifies.
+`policy-opt-out` resumes management only if the repository otherwise qualifies.
 Leaving management does not undo previously applied settings.
 
 Individual exceptions belong in central configuration with a reason and,
@@ -279,7 +279,7 @@ The desired state is central. Automatically correct safe settings drift and open
 PRs for file changes. Do not overwrite unmanaged configuration, delete files,
 change licensing, or weaken protections silently. Report missing descriptions,
 missing topics and quality findings for human correction. Topic synchronization
-must never add or remove `policy-opt-in` or `policy-exempt`. Every change must
+must never add or remove `policy-opt-in` or `policy-opt-out`. Every change must
 be auditable and idempotent. Validate a dry run and review the initial rollout
 before enabling write automation. Respect stronger existing protections and
 report conflicts. Use least privilege, recheck scope before applying, and never
