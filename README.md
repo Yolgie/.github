@@ -26,20 +26,31 @@ agent instructions.
 ## Which repositories are included?
 
 Public and private repositories owned by Yolgie are in scope by default.
-Archived repositories are always excluded. Add the GitHub topic `policy-exempt`
-to opt out.
+Archived repositories are always excluded. Use `policy-opt-out` to exclude a
+repository.
 
 Forks are excluded by default. To include a fork such as
 [SLI-Writer](https://github.com/Yolgie/SLI-Writer), add `policy-opt-in` to the
-fork. If both topics are present, `policy-exempt` wins. See the
+fork. `policy-opt-out` overrides `policy-opt-in`. See the
 [scope rules](STANDARDS.md#1-scope-and-interpretation) for details.
 
 ## Read-only audit
 
-This public repository hosts the code and offline tests. A separate private
-repository runs a pinned revision manually and keeps the report in its Actions
-summary. Keep audit tokens and reports out of this repository, including its
-issues, pull requests and workflow logs.
+This public repository hosts the code and offline tests. Each manual run in a
+separate private repository uses `compliance.py` from this repository's `main`
+branch. Review changes carefully before merging because the script receives
+the read-only audit token. Keep audit tokens, Markdown summaries and JSON
+reports out of this repository, including its issues, pull requests and
+workflow logs.
+
+The report shows **Last push (UTC)** for each repository, newest first.
+GitHub's `pushed_at` covers pushes to any branch, including automated pushes.
+Use `--sort oldest` to find inactive projects or `--sort name` for A–Z.
+Both date orders put unknown times last and break ties by repository name.
+
+The list below the table groups excluded repositories alphabetically by
+reason, with names sorted A–Z in each group. Repositories with unknown
+scope stay in the table for review.
 
 Review exclusions first, then investigate unknowns and differences. A
 successful run means the audit completed. It does not certify compliance.
@@ -66,6 +77,27 @@ In GitHub Actions the audit requires a manual run on `main` in a private
 repository owned by Yolgie. It checks the destination with the job token
 and writes directly to the job summary. The private workflow supplies the
 separate audit token only to the reporting step.
+
+### Machine-readable report
+
+Add `--json-output PATH` to write the same audit to a new file outside the
+checkout. Keep the file private. The audit refuses to overwrite a file and
+still produces Markdown on a successful run. Both formats use one set of API
+requests and the same visibility filters.
+
+JSON schema version 1 includes `schema_version`, `generated_at` (UTC), `owner`,
+`show_private`, `sort` and `unsupported_checks`. The `show_private` flag records
+the requested coverage. The token determines which repositories are visible.
+
+- `repositories` follows the table order. Each entry has a `name`, a UTC
+  `pushed_at` timestamp or `null`, and a `scope` of `managed` or `unknown`.
+- `settings` lists boolean `differences` with `actual` and `expected` values,
+  `missing_metadata`, the `review_default_branch` flag and `unknown` keys.
+  The entire field is `null` when scope is unknown.
+- When `files_status` is `checked`, `missing_files` lists the missing root
+  files. An empty array means all were present. For `unknown`, `unsupported`
+  or `not_checked`, the list is `null`.
+- `excluded` maps each exclusion reason to its sorted list of repository names.
 
 ## Linting and formatting
 
