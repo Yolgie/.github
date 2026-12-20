@@ -6,10 +6,9 @@
 This repository defines [shared repository standards](STANDARDS.md) and
 [agent instructions](AGENTS.md) for Yolgie's repositories.
 
-**Current stage — read-only audit.** Run the audit to see which repositories are
-in scope and which settings or files need attention. It makes no changes. This
-repository runs its own CI. Other projects still need their own workflows and
-agent instructions.
+**Current stage — settings synchronization pilot.** Review the
+[proposed settings and safeguards](SETTINGS-PILOT.md) before enabling writes.
+The read-only audit remains available. No workflow applies settings.
 
 <!-- ai-disclosure:start -->
 
@@ -33,15 +32,15 @@ maintainers describe AI assistance, code review and testing.
 
 ## Roadmap
 
-| Stage                       | Status   | Outcome                                                                                                                                                                                  |
-| --------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Repository standards     | Complete | [Shared rules](STANDARDS.md) define scope, exceptions and linting for every maintained language.                                                                                         |
-| 2. Agent instructions       | Complete | [Shared instructions](AGENTS.md) define the pull request workflow.                                                                                                                       |
-| 3. Compliance audit         | Current  | Run the [audit](compliance.py) privately and review the baseline before enabling writes.                                                                                                 |
-| 4. Settings synchronization | Next     | Evaluate [Bulk GitHub Repo Settings Sync](https://github.com/joshjohanning/bulk-github-repo-settings-sync-action), review its permissions and preview proposed changes on a small pilot. |
-| 5. Agent rollout            | Planned  | Open PRs to integrate the shared instructions while preserving each project's local guidance.                                                                                            |
-| 6. Reusable automation      | Planned  | Roll out CI, Dependabot update rules, auto-merge safeguards and OpenSSF Scorecard in separate PRs.                                                                                       |
-| 7. Gradual enforcement      | Planned  | Verify checks on pilot repositories, review exceptions and expand in batches. Require checks only after they run reliably.                                                               |
+| Stage                       | Status   | Outcome                                                                                                                      |
+| --------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1. Repository standards     | Complete | [Shared rules](STANDARDS.md) define scope, exceptions and linting for every maintained language.                             |
+| 2. Agent instructions       | Complete | [Shared instructions](AGENTS.md) define the pull request workflow.                                                           |
+| 3. Compliance audit         | Complete | Run the [read-only audit](compliance.py) privately and review its Markdown summary and JSON report.                          |
+| 4. Settings synchronization | Current  | [Review the settings pilot](SETTINGS-PILOT.md) and validate a dry run on a small set of repositories before enabling writes. |
+| 5. Agent rollout            | Next     | Open PRs to integrate the shared instructions while preserving each project's local guidance.                                |
+| 6. Reusable automation      | Planned  | Roll out CI, Dependabot update rules, auto-merge safeguards and OpenSSF Scorecard in separate PRs.                           |
+| 7. Gradual enforcement      | Planned  | Verify checks on pilot repositories, review exceptions and expand in batches. Require checks only after they run reliably.   |
 
 ## Which repositories are included?
 
@@ -63,7 +62,9 @@ the read-only audit token. Keep audit tokens, Markdown summaries and JSON
 reports out of this repository, including its issues, pull requests and
 workflow logs.
 
-The report shows **Last push (UTC)** for each repository, newest first.
+The Markdown summary counts unique repositories in the report, grouped by
+managed, excluded and unknown scope. Missing settings do not change scope.
+The table shows **Last push (UTC)** for each repository, newest first.
 GitHub's `pushed_at` covers pushes to any branch, including automated pushes.
 Use `--sort oldest` to find inactive projects or `--sort name` for A–Z.
 Both date orders put unknown times last and break ties by repository name.
