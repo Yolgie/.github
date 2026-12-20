@@ -74,8 +74,31 @@ class ComplianceTests(unittest.TestCase):
         get = Mock(side_effect=[[REPO], dict(REPO, archived=True)])
         summary = audit.markdown(audit.report(get))
         self.assertNotIn("|", summary)
+        self.assertIn(
+            "**Repositories** · 1 total · 0 managed · 1 excluded · 0 unknown scope",
+            summary,
+        )
         self.assertIn("- **archived (1)**\n  - `sample`", summary)
         self.assertEqual(get.call_count, 2)
+
+    def test_header_counts_unique_visible_repositories_by_scope(self):
+        unknown = dict(REPO, id=2, name="unknown", topics=None)
+        archived = dict(REPO, id=3, name="archived", archived=True)
+        opt_out = dict(REPO, id=4, name="skip", topics=["policy-opt-out"])
+        private = dict(REPO, id=5, name="private", private=True, visibility="private")
+        listed = [REPO, REPO, unknown, archived, opt_out, private]
+        get = Mock(
+            side_effect=[listed, REPO, tree(), unknown, archived, opt_out, private]
+        )
+        summary = audit.markdown(audit.report(get))
+        self.assertEqual(
+            summary.splitlines()[:3],
+            [
+                "## Repository baseline",
+                "",
+                "**Repositories** · 4 total · 1 managed · 2 excluded · 1 unknown scope",
+            ],
+        )
 
     def test_exclusions_grouped_after_table_in_every_sort_order(self):
         repos = [
@@ -138,6 +161,10 @@ class ComplianceTests(unittest.TestCase):
         result = audit.report(get)
         summary = audit.markdown(result)
         self.assertEqual(self.read_json(result)["excluded"], {})
+        self.assertIn(
+            "**Repositories** · 1 total · 1 managed · 0 excluded · 0 unknown scope",
+            summary,
+        )
         self.assertNotIn("confidential", summary)
         self.assertNotIn("Excluded repositories", summary)
 
@@ -213,6 +240,7 @@ class ComplianceTests(unittest.TestCase):
             row = self.read_json(result)["repositories"][0]
             self.assertEqual(row["files_status"], status)
             self.assertEqual(row["missing_files"], missing)
+        self.assertTrue(error.closed)
 
     def run_local(self, *args):
         output = StringIO()
@@ -345,6 +373,7 @@ class ComplianceTests(unittest.TestCase):
             row = self.read_json(result)["repositories"][0]
             self.assertEqual(row["files_status"], "unknown")
             self.assertIsNone(row["missing_files"])
+        self.assertTrue(error.closed)
 
     def test_public_summary_requires_confirmed_visibility(self):
         private = dict(
@@ -466,6 +495,7 @@ class ComplianceTests(unittest.TestCase):
             self.assertEqual(audit.main(), 1)
         self.assertNotIn("confidential", output.getvalue())
         self.assertIn("incomplete", output.getvalue())
+        self.assertTrue(error.closed)
 
 
 if __name__ == "__main__":

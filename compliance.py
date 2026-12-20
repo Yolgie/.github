@@ -232,6 +232,7 @@ def inspect_repo(get, listed, show_private):
         except HTTPError as exc:
             if exc.code not in (403, 404, 409, 451):
                 raise
+            exc.close()
             if exc.code == 451:
                 status = "unsupported"
     return ReportRow(name, pushed, settings, status)
@@ -292,8 +293,14 @@ def report(get, show_private=False, sort_by="newest"):
 
 
 def markdown(result):
+    excluded = sum(len(names) for names in result.excluded.values())
+    unknown = sum(row.settings is None for row in result.rows)
+    managed = len(result.rows) - unknown
+    total = len(result.rows) + excluded
     lines = [
         "## Repository baseline",
+        "",
+        f"**Repositories** · {total} total · {managed} managed · {excluded} excluded · {unknown} unknown scope",
         "",
         "Only repositories visible to this credential can be checked.",
         "Private reporting enabled. Verify that expected repositories appear below."
@@ -383,8 +390,10 @@ def main():
                 print(markdown(result), file=output)
         else:
             print(markdown(result))
-    except (OSError, URLError, ValueError, KeyError, TypeError):
+    except (OSError, URLError, ValueError, KeyError, TypeError) as exc:
         # HTTP exceptions can include private names and API response details.
+        if isinstance(exc, HTTPError):
+            exc.close()
         print(
             "Audit incomplete. Check the destination, token access, API limits and JSON output path.",
             file=sys.stderr,
